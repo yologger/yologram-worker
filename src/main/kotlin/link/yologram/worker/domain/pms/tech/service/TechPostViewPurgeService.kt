@@ -29,7 +29,7 @@ class TechPostViewPurgeService(
      * (Fargate Spot 중단으로 중간에 끊겨도 이미 커밋된 청크는 유효 — 다음 회차가 이어서 지운다).
      *
      * 기준 시각은 JVM 기본 TZ(KST)로 잡는다 — 비교 대상 occurred_at도 producer가 KST 벽시계로 만든다.
-     * 전에는 producer(api-v1·api-v2)의 컨테이너 TZ가 미설정이라 occurred_at이 UTC 벽시계였고
+     * 전에는 producer(api-v1)의 컨테이너 TZ가 미설정이라 occurred_at이 UTC 벽시계였고
      * 그에 맞춰 임계도 UTC로 잡는 우회가 있었다. 전 서비스 TZ를 KST로 통일하면서 그 전제가 사라졌다
      * (docs/rules.md 「타임존」). 우회를 남겨두면 임계가 9시간 이르게 잡혀 실제 보관이 29일 15시간이 된다.
      */

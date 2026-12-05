@@ -61,7 +61,7 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 
 ## 로컬 개발
 
-- 포트: 5003 (api-v1: 5001, api-v2: 5002와 구분)
+- 포트: 5003 (api-v1: 5001과 구분)
 - ./gradlew bootRun --args='--spring.profiles.active=local'
 
 ## 배포

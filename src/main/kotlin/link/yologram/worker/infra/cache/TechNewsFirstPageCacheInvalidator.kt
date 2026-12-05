@@ -52,7 +52,7 @@ class TechNewsFirstPageCacheInvalidator(
 
     companion object {
         /**
-         * API와의 문자열 계약 — api-v1 infra/cache/Cache.kt·api-v2 cache.py의
+         * API와의 문자열 계약 — api-v1 infra/cache/Cache.kt의
          * 첫 페이지 캐시 키(`news:tech:v1:first-page:{categoryId|all}:{size}`)와 동일해야 한다.
          */
         private const val KEY_PREFIX = "news:tech:v1:first-page"
