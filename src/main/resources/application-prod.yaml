@@ -70,13 +70,13 @@ yologram:
     channels:
       tech-news:
         channel-id: "1578975735819796550"  # yologram-rss 채널
-        enabled: true
+        enabled: false  # 발송 일시 중지
       invest-news:
         channel-id: "1578975735819796550"  # yologram-rss 채널
-        enabled: true
+        enabled: false  # 발송 일시 중지
       politics-news:
         channel-id: "1578975735819796550"  # yologram-rss 채널
-        enabled: true
+        enabled: false  # 발송 일시 중지
   llm:
     gemini:
       api-key:
