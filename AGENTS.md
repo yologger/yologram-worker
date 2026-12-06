@@ -5,13 +5,13 @@
 Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트림 소비·SQS 배치 소비를 담당. 번개장터 bun-ums-worker 패턴을 미러링한 구조.
 현재 테크 뉴스 파이프라인(RSS 수집 → LLM 요약 → Discord 알림)·게시글 조회수 파이프라인·검색 인덱싱이 올라와 있다.
 
-> 기술 스택은 README.md, 구현 기능·설계 근거는 루트 docs/done.md, 구현 시 따라야 할 제약·참고는 docs/rules.md 참조.
+> 기술 스택은 README.md, 구현 기능·설계 근거는 루트 레포 [docs/done.md](https://github.com/yologger/yologram/blob/master/docs/done.md), 구현 시 따라야 할 제약·참고는 [docs/rules.md](https://github.com/yologger/yologram/blob/master/docs/rules.md) 참조 (docs는 루트 레포 yologger/yologram에서 통합 관리).
 
 ## 주요 파일
 
 - src/main/kotlin/link/yologram/worker/Application.kt: 엔트리 — JVM 초기화(TimeZone Asia/Seoul, DNS TTL) 후 기동
 - config/database/CoreDatabaseConfig.kt: master/slave DataSource 라우팅 (api 미러, database.main.* 프로퍼티)
-- config/는 관심사별 하위 패키지 — database(DataSource·JPA)·redis·opensearch·observability·scheduling (api와 같은 규칙, docs/rules.md 「구조」)
+- config/는 관심사별 하위 패키지 — database(DataSource·JPA)·redis·opensearch·observability·scheduling (api와 같은 규칙, [docs/rules.md](https://github.com/yologger/yologram/blob/master/docs/rules.md) 「구조」)
 - config/database/JpaConfig.kt: @EnableJpaAuditing
 - config/observability/OpenTelemetryLoggingConfig.kt: OTEL logback 초기화
 - global/client/WebClientFactory.kt·HttpClientConfig.kt: 공용 WebClient (타임아웃·리다이렉트, 수집용 outboundWebClient 빈)
@@ -40,9 +40,9 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 
 - 워커 작업은 멱등·재시도 가능하게 설계 (FARGATE_SPOT 중단 전제 — 2분 경고 후 종료·재기동)
 - @Scheduled는 놓친 회차를 소급하지 않음 — 다음 회차가 커버하는 작업(RSS 등)만. 시각 민감/누적형 배치는 EventBridge Scheduler → SQS로
-- 주기 작업은 단일 인스턴스 전제 — 인스턴스 확장 시 ShedLock 도입 (todos)
-- HTTP 호출은 WebClient 통일(WebClientFactory — 예외: Spring AI는 자체 RestClient에 타임아웃 주입). LLM 모델 선정은 실측 기준(/v1/models 조회, 429 quotaValue) — docs/rules.md 참조
-- 구독 코드는 domain/{도메인}/{섹션}/subscriber/{수단} — event=스트림(Kinesis)·message=SQS. Kinesis 소비 규칙(체크포인트 시점·포이즌 레코드·KCL 모드·자원 요건)은 docs/rules.md 「이벤트 스트리밍」, SQS 소비 규칙(수동 ack·버릴 메시지 판정)은 「검색 인덱싱」 참조
+- 주기 작업은 단일 인스턴스 전제 — 인스턴스 확장 시 ShedLock 도입 ([docs/todos.md](https://github.com/yologger/yologram/blob/master/docs/todos.md))
+- HTTP 호출은 WebClient 통일(WebClientFactory — 예외: Spring AI는 자체 RestClient에 타임아웃 주입). LLM 모델 선정은 실측 기준(/v1/models 조회, 429 quotaValue) — [docs/rules.md](https://github.com/yologger/yologram/blob/master/docs/rules.md) 참조
+- 구독 코드는 domain/{도메인}/{섹션}/subscriber/{수단} — event=스트림(Kinesis)·message=SQS. Kinesis 소비 규칙(체크포인트 시점·포이즌 레코드·KCL 모드·자원 요건)은 [docs/rules.md](https://github.com/yologger/yologram/blob/master/docs/rules.md) 「이벤트 스트리밍」, SQS 소비 규칙(수동 ack·버릴 메시지 판정)은 「검색 인덱싱」 참조
 - SQS 리스너는 수동 ack(acknowledgementMode=MANUAL) — 처리 성공 후에만 ack한다. @Async로 넘기지 않는다(리스너 밖에서 예외가 나 ack·가시성 제어가 무력화된다. 리스너는 이미 별도 스레드 풀에서 돈다)
 - AWS SDK 리전은 spring.cloud.aws.region.static으로 고정 — 자동 탐색 체인이 CI·Fargate에서 비어 기동이 실패한다
 
@@ -67,5 +67,6 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 ## 배포
 
 - Docker (amazoncorretto:17-alpine, jar copy only)
-- ECS Fargate Spot 0.5vCPU/1GB (yologram-infra aws/services/yologram-worker — 인바운드 없음, API GW/Cloud Map 미사용). 0.25vCPU에서 KCL 소비가 멈춘 선례로 상향 — docs/done.md 사고 ③
-- GitHub Actions: Gradle build → Docker build → ECR push → ECS 재배포
+- ECS Fargate Spot 0.5vCPU/1GB (yologger-terraform aws/services/yologram-worker — 인바운드 없음, API GW/Cloud Map 미사용). 0.25vCPU에서 KCL 소비가 멈춘 선례로 상향 — [docs/done.md](https://github.com/yologger/yologram/blob/master/docs/done.md) 사고 ③
+- GitHub Actions(.github/workflows/yologram-worker.yaml): master push 시 Gradle build → Docker build → ECR push → ECS 재배포 (.md만 변경 시 제외)
+- 배포 결과 Discord 봇 알림 (Secrets: DISCORD_BOT_TOKEN, DISCORD_CHANNEL_ID) — 앱의 뉴스 알림 웹훅(SSM)과 별개

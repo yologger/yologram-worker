@@ -46,5 +46,5 @@
 ## 배포
 
 - Docker (amazoncorretto:17-alpine)
-- ECS Fargate Spot 0.5vCPU/1GB (yologram-infra aws/services/yologram-worker) — 0.25vCPU에서 KCL 소비 정지 선례로 상향(docs/done.md)
-- GitHub Actions: Gradle build → Docker build → ECR push → ECS 재배포
+- ECS Fargate Spot 0.5vCPU/1GB (yologger-terraform aws/services/yologram-worker) — 0.25vCPU에서 KCL 소비 정지 선례로 상향([docs/done.md](https://github.com/yologger/yologram/blob/master/docs/done.md))
+- GitHub Actions(.github/workflows/yologram-worker.yaml): master push 시 Gradle build → Docker build → ECR push → ECS 재배포, 결과는 Discord 봇 알림
