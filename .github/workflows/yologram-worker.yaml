@@ -4,14 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths:
-      - 'yologram-worker/**'
-      - '!yologram-worker/**/*.md'
+    paths-ignore:
+      - '**/*.md'
   pull_request:
     branches: [master]
-    paths:
-      - 'yologram-worker/**'
-      - '!yologram-worker/**/*.md'
+    paths-ignore:
+      - '**/*.md'
 
 env:
   ECR_REPOSITORY: yologram-worker
@@ -34,7 +32,6 @@ jobs:
           cache: gradle
 
       - name: Gradle build
-        working-directory: yologram-worker
         run: ./gradlew build --build-cache
 
       - uses: aws-actions/configure-aws-credentials@v4
@@ -47,7 +44,6 @@ jobs:
         id: ecr-login
 
       - name: Build and push Docker image
-        working-directory: yologram-worker
         run: |
           BRANCH=${GITHUB_REF##*/}
           SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-8)
@@ -81,7 +77,8 @@ jobs:
           WORKFLOW: ${{ github.workflow }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SHA: ${{ github.sha }}
-          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
         run: |
           if [ "$JOB_STATUS" = "success" ]; then
             COLOR=3066993
@@ -103,4 +100,4 @@ jobs:
             --arg sha "$SHORT_SHA" \
             --arg msg "$COMMIT_TITLE" \
             '{embeds:[{title:$title, color:$color, description:("- result: `\($status)` ([see details](\($run)))\n- branch: `\($branch)`\n- commit: `\($sha)`\n```\n\($msg)\n```")}]}')
-          curl -s -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"
+          curl -sf -H "Authorization: Bot $DISCORD_BOT_TOKEN" -H "Content-Type: application/json" -d "$PAYLOAD" "https://discord.com/api/v10/channels/$DISCORD_CHANNEL_ID/messages" > /dev/null
