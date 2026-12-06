@@ -16,7 +16,7 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 - config/observability/OpenTelemetryLoggingConfig.kt: OTEL logback 초기화
 - global/client/WebClientFactory.kt·HttpClientConfig.kt: 공용 WebClient (타임아웃·리다이렉트, 수집용 outboundWebClient 빈)
 - global/llm/: LlmClient(Gemini→Groq fallback)·LlmConfig(Spring AI OpenAI 호환, read timeout 60초)·LlmProperties(yologram.llm.*)
-- global/discord/: DiscordNotifier(채널별 웹훅 send/sendEmbed)·DiscordConfig·DiscordProperties(yologram.webhooks.discord.{채널}.url/enabled)
+- global/discord/: DiscordNotifier(yologram 봇으로 채널별 send/sendEmbed — POST {api-base-url}/channels/{channelId}/messages, Authorization: Bot {토큰})·DiscordConfig·DiscordProperties(yologram.discord.bot-token·api-base-url·channels.{채널}.channel-id/enabled)
 - domain/news/tech/: 테크 뉴스 도메인 — client(RssFeedClient·NewsContentCrawler — 외부 HTTP), service(Collect·Summarize·CategoryParser), scheduler(수집 10분·요약 5분 — yologram.batches.tech-news-{collect,summarize}.schedule). LLM 분류 어휘는 CmsApiClient로 배치마다 로드 — 어드민 카테고리 변경 자동 반영, 매핑은 categoryId
 - domain/pms/tech/: 게시글 조회수 도메인 — subscriber/event(PostViewEvent 계약 + Subscriber/SubscriberConfig — Kinesis 배치 소비, 포이즌 레코드 스킵·커밋 후 수동 체크포인트), service(PostViewKeyFactory — view_key `{postId}:{viewer}:{viewDate}` 멱등 정책의 유일한 지점 / TechPostViewIngestService — 배치 distinct→기존 키 제외→INSERT IGNORE→postId당 카운트 upsert 1회 / TechPostViewPurgeService — 30일 초과 청크 삭제, 임계는 UTC), scheduler(post-view-purge 04:30). 구독 on/off는 yologram.events.subscribe.post-view.enabled(prod만 true — 로컬이 prod 체크포인트를 오염시키지 않게)
 - config/opensearch/OpenSearchConfig.kt·OpenSearchProperties.kt: OpenSearch 클라이언트 수동 빈(opensearch.main.* — enabled/uri/username/password, database.main.*과 같은 결). 셀프호스팅이라 IAM이 아니라 security plugin basic auth. enabled=false면 클라이언트·색인 서비스 빈을 만들지 않는다(RedisConfig와 같은 패턴)
@@ -49,9 +49,9 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 ## 설정 관리
 
 - application-local.yaml: 로컬 (포트 5003, OTLP 비활성, worker_local SSM만 import — prod 파라미터 유입 금지)
-- application-prod.yaml: 프로덕션 (Parameter Store /yologram/service/yologram-worker_prod/ — OTLP 6·DB 6·LLM 키 2·Discord 웹훅 3·cache 1·opensearch 3)
+- application-prod.yaml: 프로덕션 (Parameter Store /yologram/service/yologram-worker_prod/ — OTLP 6·DB 6·LLM 키 2·Discord 봇 토큰 1·cache 1·opensearch 3)
 - OpenSearch는 접속 3개만 SSM(opensearch.main.{uri,username,password}, 전부 SecureString) — 스위치(enabled)는 환경별 고정값이라 yaml에 둔다. uri는 tf가 실제 값을 관리하고 자격증명만 PLACEHOLDER + ignore_changes로 두고 콘솔에서 채운다
-- Discord 채널 on/off는 yaml(yologram.webhooks.discord.{채널}.enabled), URL은 SSM
+- Discord 알림은 yologram 봇 방식 — 봇 토큰만 SSM(/yologram/service/yologram-worker_prod/yologram.discord.bot-token, SecureString), 채널 ID·on/off는 yaml(yologram.discord.channels.{채널}.channel-id/enabled). 토큰은 로그에 남기지 않는다
 
 ## 테스트
 
@@ -69,4 +69,4 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 - Docker (amazoncorretto:17-alpine, jar copy only)
 - ECS Fargate Spot 0.5vCPU/1GB (yologger-terraform aws/services/yologram-worker — 인바운드 없음, API GW/Cloud Map 미사용). 0.25vCPU에서 KCL 소비가 멈춘 선례로 상향 — [docs/done.md](https://github.com/yologger/yologram/blob/master/docs/done.md) 사고 ③
 - GitHub Actions(.github/workflows/yologram-worker.yaml): master push 시 Gradle build → Docker build → ECR push → ECS 재배포 (.md만 변경 시 제외)
-- 배포 결과 Discord 봇 알림 (Secrets: DISCORD_BOT_TOKEN, DISCORD_CHANNEL_ID) — 앱의 뉴스 알림 웹훅(SSM)과 별개
+- 배포 결과 Discord 봇 알림 (Secrets: DISCORD_BOT_TOKEN, DISCORD_CHANNEL_ID) — 앱의 뉴스 알림(yologram 봇, 토큰은 SSM)과 별개

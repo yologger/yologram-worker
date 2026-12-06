@@ -24,7 +24,7 @@ dependencies {
     // Web (actuator 헬스체크용 HTTP)
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
-    // WebClient (Discord 웹훅 등 외부 호출 — 서버는 MVC 유지)
+    // WebClient (Discord 봇 API 등 외부 호출 — 서버는 MVC 유지)
     implementation("org.springframework.boot:spring-boot-starter-webflux")
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
     implementation("org.jetbrains.kotlin:kotlin-reflect")

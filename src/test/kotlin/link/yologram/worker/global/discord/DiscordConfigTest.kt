@@ -19,20 +19,34 @@ class DiscordConfigTest {
     }
 
     @Test
-    fun `채널별 웹훅 설정이 바인딩된다`() {
+    fun `봇 토큰과 채널별 설정이 바인딩된다`() {
         contextRunner
             .withPropertyValues(
-                "yologram.webhooks.discord.tech-news.url=https://discord.example.com/webhook",
-                "yologram.webhooks.discord.tech-news.enabled=true",
-                "yologram.webhooks.discord.politics-news.url=https://discord.example.com/webhook2",
-                "yologram.webhooks.discord.politics-news.enabled=false",
+                "yologram.discord.bot-token=test-bot-token",
+                "yologram.discord.api-base-url=http://localhost:8080/api/v10",
+                "yologram.discord.channels.tech-news.channel-id=111",
+                "yologram.discord.channels.tech-news.enabled=true",
+                "yologram.discord.channels.politics-news.channel-id=222",
+                "yologram.discord.channels.politics-news.enabled=false",
             )
             .run { context ->
                 val properties = context.getBean(DiscordProperties::class.java)
-                assertEquals(2, properties.discord.size)
-                assertEquals("https://discord.example.com/webhook", properties.discord["tech-news"]!!.url)
-                assertTrue(properties.discord["tech-news"]!!.enabled)
-                assertEquals(false, properties.discord["politics-news"]!!.enabled)
+                assertEquals("test-bot-token", properties.botToken)
+                assertEquals("http://localhost:8080/api/v10", properties.apiBaseUrl)
+                assertEquals(2, properties.channels.size)
+                assertEquals("111", properties.channels["tech-news"]!!.channelId)
+                assertTrue(properties.channels["tech-news"]!!.enabled)
+                assertEquals(false, properties.channels["politics-news"]!!.enabled)
             }
+    }
+
+    @Test
+    fun `설정이 없으면 기본값으로 바인딩된다`() {
+        contextRunner.run { context ->
+            val properties = context.getBean(DiscordProperties::class.java)
+            assertEquals("", properties.botToken)
+            assertEquals("https://discord.com/api/v10", properties.apiBaseUrl)
+            assertTrue(properties.channels.isEmpty())
+        }
     }
 }

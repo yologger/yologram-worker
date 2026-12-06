@@ -1,6 +1,7 @@
 package link.yologram.worker.global.discord
 
 import io.github.oshai.kotlinlogging.KotlinLogging
+import org.springframework.http.HttpHeaders
 import org.springframework.web.reactive.function.client.WebClient
 
 private val logger = KotlinLogging.logger {}
@@ -11,7 +12,7 @@ class DiscordNotifier(
 ) {
 
     /**
-     * 채널 웹훅으로 메시지 발송. Discord content 한도(2,000자) 초과 시 줄 단위로 분할 발송.
+     * 봇 API(POST /channels/{channelId}/messages)로 메시지 발송. Discord content 한도(2,000자) 초과 시 줄 단위로 분할 발송.
      * 알림은 부가 기능 — 실패해도 예외를 전파하지 않고 로그만 남긴다.
      */
     fun send(channel: String, content: String) {
@@ -38,31 +39,37 @@ class DiscordNotifier(
     }
 
     private fun post(channel: String, body: Map<String, Any>) {
-        val webhook = properties.discord[channel]
-        if (webhook == null || !webhook.enabled) {
+        val config = properties.channels[channel]
+        if (config == null || !config.enabled) {
             // 미등록/비활성 채널은 의도된 상태일 수 있어 debug만
             logger.debug { "Discord 채널 비활성 — 발송 스킵: channel=$channel" }
             return
         }
-        if (webhook.url.isBlank()) {
-            logger.warn { "Discord 채널 활성인데 url 미설정 — 발송 스킵: channel=$channel (yologram.discord.webhooks.$channel.url 확인)" }
+        if (config.channelId.isBlank()) {
+            logger.warn { "Discord 채널 활성인데 channel-id 미설정 — 발송 스킵: channel=$channel (yologram.discord.channels.$channel.channel-id 확인)" }
+            return
+        }
+        if (properties.botToken.isBlank()) {
+            logger.warn { "Discord bot-token 미설정 — 발송 스킵: channel=$channel (yologram.discord.bot-token 확인)" }
             return
         }
 
         runCatching {
             webClient.post()
-                .uri(webhook.url)
+                .uri("${properties.apiBaseUrl.trimEnd('/')}/channels/{channelId}/messages", config.channelId)
+                .header(HttpHeaders.AUTHORIZATION, "Bot ${properties.botToken}")
                 .bodyValue(body)
                 .retrieve()
                 .toBodilessEntity()
                 .block()
         }.onFailure {
+            // 예외 메시지에 요청 헤더(토큰)는 포함되지 않는다 — 채널 키만 남긴다
             logger.error(it) { "Discord 알림 발송 실패: channel=$channel" }
         }
     }
 
     companion object {
-        // 채널 키 (yologram.discord.webhooks.* 와 일치)
+        // 채널 키 (yologram.discord.channels.* 와 일치)
         const val CHANNEL_TECH = "tech-news"
 
         const val MAX_CONTENT_LENGTH = 2_000

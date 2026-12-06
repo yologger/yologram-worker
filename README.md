@@ -2,7 +2,7 @@
 
 비동기 워커 서비스. 요청 경로에서 분리할 주기/배치/후속 작업을 담당한다.
 
-- 테크 뉴스 파이프라인(운영 중): RSS 수집(10분) → LLM 요약(5분, 배치 10건) → Discord 채널별 embed 알림
+- 테크 뉴스 파이프라인(운영 중): RSS 수집(10분) → LLM 요약(5분, 배치 10건) → Discord 채널별 embed 알림(yologram 봇)
 - 게시글 조회수 파이프라인(운영 중): Kinesis 조회 이벤트 배치 소비 → 이력(tech_post_view, view_key 멱등) + 카운트(tech_post_view_count) 적재, 이력 30일 정리 배치(04:30)
 - 검색 인덱싱(구현): api가 SQS에 넣은 범위 작업 소비 → MySQL에서 게시글을 읽어 OpenSearch bulk 색인 (문서 id=게시글 id로 멱등, 수동 ack)
 - SQS 컨슈머 확장 예정: 회원탈퇴 연관 데이터 청크 삭제, 게시글 삭제 시 댓글 정리 이관
@@ -41,7 +41,8 @@
 
 - application.yaml: 공통 (database.main·배치 스케줄 yologram.batches.{배치명}.schedule·이벤트 구독 yologram.events.subscribe.{이벤트}.enabled·LLM 모델·Discord 채널 — 비밀값은 Parameter Store에서 주입)
 - application-local.yaml: 로컬 (포트 5003, OTLP 비활성, DB는 worker_local SSM)
-- application-prod.yaml: 프로덕션 (Parameter Store /yologram/service/yologram-worker_prod/ — OTLP 6·DB 6·LLM 키 2·Discord 웹훅 3·cache 1)
+- application-prod.yaml: 프로덕션 (Parameter Store /yologram/service/yologram-worker_prod/ — OTLP 6·DB 6·LLM 키 2·Discord 봇 토큰 1·cache 1·opensearch 3)
+- Discord 알림: yologram 봇으로 발송 (POST https://discord.com/api/v10/channels/{channelId}/messages, Authorization: Bot) — 봇 토큰은 SSM /yologram/service/yologram-worker_prod/yologram.discord.bot-token, 채널 ID·on/off는 yaml yologram.discord.channels.{채널}.channel-id/enabled
 
 ## 배포
 

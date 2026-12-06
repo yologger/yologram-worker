@@ -84,10 +84,11 @@ yologram:
       post-index:
         enabled: false
         queue:
-  webhooks:
-    discord:
+  discord:
+    bot-token:  # /yologram/service/yologram-worker_{ENV}/yologram.discord.bot-token (yologram 봇)
+    channels:
       tech-news:
-        url:  # /yologram/service/yologram-worker_{ENV}/yologram.webhooks.discord.tech-news.url
+        channel-id:
         enabled: false
   llm:
     gemini:

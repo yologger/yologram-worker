@@ -65,16 +65,17 @@ yologram:
       post-index:
         enabled: true
         queue: yologram-search-indexing-prod
-  webhooks:
-    discord:
-      tech-news:  # yologram-news-tech 채널
-        url:  # Parameter Store 주입 (/yologram/service/yologram-worker_prod/yologram.webhooks.discord.tech-news.url)
+  discord:
+    bot-token:  # Parameter Store 주입 (/yologram/service/yologram-worker_prod/yologram.discord.bot-token)
+    channels:
+      tech-news:
+        channel-id: "1578975735819796550"  # yologram-rss 채널
         enabled: true
-      invest-news:  # yologram-news-invest 채널
-        url:  # Parameter Store 주입 (/yologram/service/yologram-worker_prod/yologram.webhooks.discord.invest-news.url)
+      invest-news:
+        channel-id: "1578975735819796550"  # yologram-rss 채널
         enabled: true
-      politics-news:  # yologram-news-politics 채널
-        url:  # Parameter Store 주입 (/yologram/service/yologram-worker_prod/yologram.webhooks.discord.politics-news.url)
+      politics-news:
+        channel-id: "1578975735819796550"  # yologram-rss 채널
         enabled: true
   llm:
     gemini:
