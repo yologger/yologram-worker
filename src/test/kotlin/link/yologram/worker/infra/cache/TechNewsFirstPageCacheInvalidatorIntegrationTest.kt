@@ -16,8 +16,8 @@ import org.testcontainers.utility.DockerImageName
 
 /**
  * 실제 Redis(Valkey 컨테이너)에서 UNLINK 전수 열거 무효화를 검증 — mock으로는 못 보는
- * "API가 쓴 키가 실제로 지워지는가"(api-v1 Cache.kt 키 스킴과의 문자열 계약)를 통합 확인.
- * api-v1 RedisCacheServiceTest와 동일 패턴(컨테이너 직결, 스프링 컨텍스트 없음).
+ * "API가 쓴 키가 실제로 지워지는가"(api Cache.kt 키 스킴과의 문자열 계약)를 통합 확인.
+ * api RedisCacheServiceTest와 동일 패턴(컨테이너 직결, 스프링 컨텍스트 없음).
  */
 @Testcontainers
 class TechNewsFirstPageCacheInvalidatorIntegrationTest {

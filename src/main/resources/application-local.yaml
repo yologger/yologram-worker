@@ -7,7 +7,7 @@ spring:
       # 로컬 설정은 worker_local만 — prod 파라미터 유입 방지 (DB·LLM 키는 worker_local에 등록)
       - 'optional:aws-parameterstore:/yologram/service/yologram-worker_local/'
 
-# 로컬: Valkey(docker) 직결 — SSM 미사용 (api-v1 로컬과 동일 패턴)
+# 로컬: Valkey(docker) 직결 — SSM 미사용 (api 로컬과 동일 패턴)
 cache:
   data:
     redis:

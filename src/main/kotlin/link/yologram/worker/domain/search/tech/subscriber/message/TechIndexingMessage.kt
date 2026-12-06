@@ -3,7 +3,7 @@ package link.yologram.worker.domain.search.tech.subscriber.message
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 
 /**
- * 게시글 인덱싱 작업 메시지 (SQS 페이로드) — api-v1 TechIndexingMessage와 문자열 계약으로 미러.
+ * 게시글 인덱싱 작업 메시지 (SQS 페이로드) — api TechIndexingMessage와 문자열 계약으로 미러.
  *
  * 예: {"target":"TECH_POST","from":1,"to":20}
  * 단건도 from == to로 오므로 처리 경로가 하나다.

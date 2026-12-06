@@ -52,7 +52,7 @@ class TechNewsFirstPageCacheInvalidator(
 
     companion object {
         /**
-         * API와의 문자열 계약 — api-v1 infra/cache/Cache.kt의
+         * API와의 문자열 계약 — api infra/cache/Cache.kt의
          * 첫 페이지 캐시 키(`news:tech:v1:first-page:{categoryId|all}:{size}`)와 동일해야 한다.
          */
         private const val KEY_PREFIX = "news:tech:v1:first-page"
@@ -60,7 +60,7 @@ class TechNewsFirstPageCacheInvalidator(
         /** 카테고리 필터 없는 전체 피드 스코프 */
         const val ALL_SCOPE = "all"
 
-        /** API 첫 페이지 size 상한 계약 (api-v1 TechNewsService.MAX_PAGE_SIZE와 동일 값) */
+        /** API 첫 페이지 size 상한 계약 (api TechNewsService.MAX_PAGE_SIZE와 동일 값) */
         const val MAX_PAGE_SIZE = 50
 
         fun pageKey(scope: String, size: Int) = "$KEY_PREFIX:$scope:$size"

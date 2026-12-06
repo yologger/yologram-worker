@@ -11,12 +11,12 @@
 
 - Kotlin 1.9.25, Spring Boot 3.5.14, Java 17
 - Spring Web + Actuator (헬스체크) / WebFlux WebClient (외부 HTTP 호출 통일)
-- Spring Data JPA + MySQL (master/slave 라우팅 — api-v1 미러)
-- 도메인 경계: 타 도메인(cms) 접근은 infra/client의 CmsApiClient 경유 (api-v1 규칙 미러)
+- Spring Data JPA + MySQL (master/slave 라우팅 — api 미러)
+- 도메인 경계: 타 도메인(cms) 접근은 infra/client의 CmsApiClient 경유 (api 규칙 미러)
 - Rome (RSS/Atom 파싱), Readability4J + jsoup (원문 본문 추출·HTML 파싱)
 - Spring AI 1.1.8 (OpenAI 호환 ChatModel — Gemini flash-lite 1순위, Groq llama-3.3 fallback)
 - Spring Cloud AWS Parameter Store (설정 주입)
-- Spring Data Redis + Lettuce (api-v1 미러) — 뉴스 첫 페이지 캐시 무효화 발행 (요약 배치 시 키 전수 열거 UNLINK)
+- Spring Data Redis + Lettuce (api 미러) — 뉴스 첫 페이지 캐시 무효화 발행 (요약 배치 시 키 전수 열거 UNLINK)
 - Spring Cloud Stream Kinesis binder 4.0.4 + KCL 2.5.8 (게시글 조회 이벤트 배치 소비 — KCL 모드, EFO·CloudWatch 메트릭 끔, 리스 테이블은 KCL 자동 생성)
 - Spring Cloud AWS SQS (검색 인덱싱 작업 소비 — 수동 ack, DLQ 3회)
 - OpenSearch Java Client 2.25.0 + httpclient5 (셀프호스팅 OpenSearch basic auth, nori 형태소 분석)

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import java.time.LocalDateTime
 
 /**
- * 게시글 조회 이벤트 (Kinesis 소비 페이로드) — api-v1 PostViewEvent와 문자열 계약으로 미러.
+ * 게시글 조회 이벤트 (Kinesis 소비 페이로드) — api PostViewEvent와 문자열 계약으로 미러.
  * producer는 원본만 발행하고 중복 판정(dedup)은 소비 쪽(이 워커)이 담당한다.
  *
  * 예: {"eventType":"POST_VIEW","section":"TECH","postId":1200,"uid":null,"ip":"203.0.113.7","occurredAt":"2026-08-13T00:10:00"}

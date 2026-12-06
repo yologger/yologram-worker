@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Redis(Valkey) 수동 빈 구성 — DataSource(CoreDatabaseConfig)와 동일 패턴:
- * Redis 자동구성 exclude + 커스텀 프로퍼티(cache.data.redis.*) + 수동 빈. (api-v1 RedisConfig 미러)
+ * Redis 자동구성 exclude + 커스텀 프로퍼티(cache.data.redis.*) + 수동 빈. (api RedisConfig 미러)
  * 연결은 lazy — 첫 캐시 연산 시점에 커넥션을 맺으므로 Redis 미기동 환경(테스트 등)에서도 부팅에 영향 없음.
  * 캐시 무효화 발행은 부가 기능 — Redis 장애가 배치 본 작업을 막으면 안 되므로 짧은 타임아웃 + 즉시 거부.
  *

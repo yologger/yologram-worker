@@ -54,7 +54,7 @@ class TechIndexingMessageSubscriberTest {
 
         @Test
         fun `발행 쪽이 필드를 추가해도 무시하고 처리한다`() {
-            // 발행자(api-v1)를 먼저 배포해도 소비가 깨지지 않아야 한다
+            // 발행자(api)를 먼저 배포해도 소비가 깨지지 않아야 한다
             val body = """{"target":"TECH_POST","from":1,"to":5,"requestedBy":"admin","priority":"HIGH"}"""
 
             subscriber.handle(message(body), acknowledgement)
@@ -173,7 +173,7 @@ class TechIndexingMessageSubscriberTest {
 
         @Test
         fun `target 상수는 발행자와 같은 문자열이다`() {
-            // api-v1 TechIndexingMessage.TARGET_TECH_POST와 문자열로만 맞물린다 (모듈 공유 없음)
+            // api TechIndexingMessage.TARGET_TECH_POST와 문자열로만 맞물린다 (모듈 공유 없음)
             assertEquals("TECH_POST", TechIndexingMessage.TARGET_TECH_POST)
         }
     }

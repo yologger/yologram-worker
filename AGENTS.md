@@ -10,8 +10,8 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 ## 주요 파일
 
 - src/main/kotlin/link/yologram/worker/Application.kt: 엔트리 — JVM 초기화(TimeZone Asia/Seoul, DNS TTL) 후 기동
-- config/database/CoreDatabaseConfig.kt: master/slave DataSource 라우팅 (api-v1 미러, database.main.* 프로퍼티)
-- config/는 관심사별 하위 패키지 — database(DataSource·JPA)·redis·opensearch·observability·scheduling (api-v1과 같은 규칙, docs/rules.md 「구조」)
+- config/database/CoreDatabaseConfig.kt: master/slave DataSource 라우팅 (api 미러, database.main.* 프로퍼티)
+- config/는 관심사별 하위 패키지 — database(DataSource·JPA)·redis·opensearch·observability·scheduling (api와 같은 규칙, docs/rules.md 「구조」)
 - config/database/JpaConfig.kt: @EnableJpaAuditing
 - config/observability/OpenTelemetryLoggingConfig.kt: OTEL logback 초기화
 - global/client/WebClientFactory.kt·HttpClientConfig.kt: 공용 WebClient (타임아웃·리다이렉트, 수집용 outboundWebClient 빈)
@@ -24,8 +24,8 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 - 뉴스 색인 경로는 둘이다: 요약 배치가 끝나면 그 배치에서 SUMMARIZED가 된 id들을 직접 색인(배치당 1회·커밋 이후·실패 삼킴 — 캐시 무효화와 같은 원칙), 어드민 요청 범위는 SQS로 받는다. 색인 대상은 SUMMARIZED만(COLLECTED는 summary가 없다). 뉴스는 worker 소유 도메인이라 리포지토리를 직접 쓴다 — 게시글이 infra/client/pms를 경유한 것은 pms가 api 소유라 경계를 넘기 때문
 - src/main/resources/opensearch/tech-post/{settings,mappings}.json: 인덱스 정의 — nori 형태소 분석기(yologram_korean), 단일 노드라 number_of_replicas=0
 - infra/client/pms/: 게시글 읽기 모델 — PmsApiClient + LocalPmsApiClient(네이티브 쿼리로 tech_post + 댓글·좋아요·조회 카운트 조인, 카테고리는 1:N이라 별도 조회) + TechPostForIndex. 색인 대상 데이터는 이 층에서만 읽는다
-- infra/client/cms/: 도메인 간 경계 클라이언트 — CmsApiClient + LocalCmsApiClient + TechCategory 읽기 모델(tech_category 매핑은 이 층에만, api-v1 infra/client 규칙과 일관)
-- config/redis/RedisConfig.kt·CacheRedisProperties.kt + infra/cache/TechNewsFirstPageCacheInvalidator.kt: Valkey 연결(api-v1 미러 — cache.data.redis.*, lazy·1s 타임아웃·REJECT_COMMANDS, Redis 없어도 기동 정상) + 뉴스 첫 페이지 캐시 무효화(clear — (all+활성 카테고리)×size 1~50 키 전수 열거 UNLINK 1왕복, 요약 배치 SUMMARIZED ≥1이면 배치당 1회·커밋 이후 호출. 실패 삼킴 — API 캐시 TTL 3분이 보험. 키 스킴은 api-v1 Cache.kt와 문자열 계약)
+- infra/client/cms/: 도메인 간 경계 클라이언트 — CmsApiClient + LocalCmsApiClient + TechCategory 읽기 모델(tech_category 매핑은 이 층에만, api infra/client 규칙과 일관)
+- config/redis/RedisConfig.kt·CacheRedisProperties.kt + infra/cache/TechNewsFirstPageCacheInvalidator.kt: Valkey 연결(api 미러 — cache.data.redis.*, lazy·1s 타임아웃·REJECT_COMMANDS, Redis 없어도 기동 정상) + 뉴스 첫 페이지 캐시 무효화(clear — (all+활성 카테고리)×size 1~50 키 전수 열거 UNLINK 1왕복, 요약 배치 SUMMARIZED ≥1이면 배치당 1회·커밋 이후 호출. 실패 삼킴 — API 캐시 TTL 3분이 보험. 키 스킴은 api Cache.kt와 문자열 계약)
 - src/main/resources/application.yaml: 공통 설정 (database.main, 배치 스케줄 yologram.batches.{배치명}.schedule, 이벤트 구독 yologram.events.subscribe.{이벤트}.enabled, LLM 모델, Discord 채널)
 - src/main/resources/logback-spring.xml: 로깅 (콘솔 + prod OTEL appender)
 
@@ -34,7 +34,7 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 - domain/{도메인}/{섹션} — news/tech·pms/tech·search/tech(운영 중), invest·politics는 {도메인}/{섹션} 세트 추가, ums(예정)
 - 클래스명은 섹션 접두사 유지(TechNews...) — 추후 InvestNews/PoliticsNews와 JPA 엔티티 단순명 충돌 방지
 - 테이블: tech_news_source + tech_news + tech_news_category_mapping(categoryId) — 뉴스 파이프라인 소유(domain에서 repository 직접). tech_category(cms 소유 공용 마스터)는 infra/client/cms 경유 조회 전용. 전 테이블 FK 미사용(같은 도메인 포함), status(COLLECTED/SUMMARIZED/FAILED)+retry_count가 작업 큐
-- tech_post_view(조회 이력, UNIQUE view_key) + tech_post_view_count(1:1 카운트) — api-v1이 소유한 tech_post 계열의 위성 테이블이지만 쓰기는 worker 전담(조회수 파이프라인). 이력이 진실, 카운트는 비정규화
+- tech_post_view(조회 이력, UNIQUE view_key) + tech_post_view_count(1:1 카운트) — api가 소유한 tech_post 계열의 위성 테이블이지만 쓰기는 worker 전담(조회수 파이프라인). 이력이 진실, 카운트는 비정규화
 
 ## 작업 규칙
 
@@ -61,7 +61,7 @@ Spring Boot (Kotlin) 비동기 워커. 주기 작업(@Scheduled)·Kinesis 스트
 
 ## 로컬 개발
 
-- 포트: 5003 (api-v1: 5001과 구분)
+- 포트: 5003 (api: 5001과 구분)
 - ./gradlew bootRun --args='--spring.profiles.active=local'
 
 ## 배포

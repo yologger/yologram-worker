@@ -6,7 +6,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 
 /**
- * 테크 게시글 조회 수 — 게시글의 비정규화 속성 (api-v1 TechPostLikeCount·TechPostCommentCount 미러).
+ * 테크 게시글 조회 수 — 게시글의 비정규화 속성 (api TechPostLikeCount·TechPostCommentCount 미러).
  * PK는 게시글 id 그대로 사용(@GeneratedValue 없음), FK 없이 컬럼만.
  * 이력(tech_post_view)이 진실이고 이 테이블은 표시용 캐시 — 불일치 시 이력 COUNT로 재계산 복구.
  * 갱신은 TechPostViewCountRepository.increase(원자 upsert)로만 — 엔티티를 읽어 ++ 후 save는 레이스라 금지.

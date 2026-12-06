@@ -20,7 +20,7 @@ import java.time.LocalDateTime
  *
  * 삽입은 TechPostViewRepository.insertIgnore(네이티브)로만 — save+flush의 uk 예외는
  * Hibernate 세션을 오염시켜 같은 트랜잭션의 후속 카운트 갱신이 깨지므로 사용하지 않는다
- * (api-v1 TechPostLikeRepository.insertIgnore와 동일한 판단).
+ * (api TechPostLikeRepository.insertIgnore와 동일한 판단).
  *
  * uid·ip는 집계에 쓰지 않고 사후 분석·복구용으로만 남긴다 (판정은 view_key가 전담).
  */

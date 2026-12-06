@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 
-/** tech_post_view_count 원자 갱신 전용 (api-v1 TechPostLikeCountRepository 미러). */
+/** tech_post_view_count 원자 갱신 전용 (api TechPostLikeCountRepository 미러). */
 interface TechPostViewCountRepository : JpaRepository<TechPostViewCount, Long> {
 
     /**

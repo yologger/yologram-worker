@@ -20,7 +20,7 @@ interface TechPostViewRepository : JpaRepository<TechPostView, Long> {
      *
      * save+flush 후 uk 예외를 잡는 방식은 Hibernate 세션이 오염돼(예외 후 세션 사용 불가)
      * 같은 트랜잭션의 카운트 갱신이 깨지므로 네이티브 한 문장으로 처리
-     * (api-v1 TechPostLikeRepository.insertIgnore와 동일한 이유).
+     * (api TechPostLikeRepository.insertIgnore와 동일한 이유).
      */
     @Modifying
     @Query(
